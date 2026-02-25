@@ -1,86 +1,17 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบกระเป๋าเงินออนไลน์</title>
-    <style>
-        :root { --dark-red: #8B0000; --light-red: #FF3131; --gold: #FFD700; }
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; min-height: 100vh; background: linear-gradient(180deg, var(--dark-red) 0%, var(--light-red) 100%); color: white; text-align: center; }
-        .card { background: rgba(0,0,0,0.4); border: 2px solid var(--gold); border-radius: 20px; padding: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); margin-bottom: 25px; }
-        .balance-amount { font-size: 3rem; font-weight: bold; margin: 10px 0; }
-        .history-box { background: white; color: #333; border-radius: 15px; padding: 20px; text-align: left; }
-        .history-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
-        .btn-admin { margin-top: 20px; background: none; border: 1px solid var(--gold); color: var(--gold); padding: 10px 20px; border-radius: 50px; cursor: pointer; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; color: #333; padding: 25px; border-radius: 20px; width: 85%; max-width: 350px; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
-        .save-btn { background: var(--dark-red); color: white; border: none; width: 100%; padding: 12px; border-radius: 10px; font-weight: bold; margin-top: 10px; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>ยอดเงินคงเหลือ</h2>
-        <div class="balance-amount" id="balanceDisplay">...</div>
-        <div style="color: var(--gold);">฿ THB</div>
-    </div>
-    <div class="history-box">
-        <h3 style="margin-top:0; color:var(--dark-red); border-bottom: 2px solid var(--gold);">ประวัติการถอน</h3>
-        <div id="historyList">กำลังโหลด...</div>
-    </div>
-    <button class="btn-admin" onclick="showModal('loginModal')">🔒 จัดการข้อมูล (Admin)</button>
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOI5tGKzqI1uLHezoGUviCYn4Vvp2GT1LR0RskhEnqU5NZilrP7eicGeAlyNnBRPdW/exec';
 
-    <div id="loginModal" class="modal">
-        <div class="modal-content">
-            <h3>Admin Login</h3>
-            <input type="email" id="email" placeholder="อีเมล">
-            <input type="password" id="pass" placeholder="รหัสผ่าน">
-            <button class="save-btn" onclick="checkLogin()">เข้าสู่ระบบ</button>
-            <button onclick="closeModal('loginModal')" style="border:none; background:none; margin-top:10px; color:#666;">ปิด</button>
-        </div>
-    </div>
-
-    <div id="adminModal" class="modal">
-        <div class="modal-content">
-            <h3 style="color:var(--dark-red)">จัดการยอดเงิน</h3>
-            <input type="number" id="addAmt" placeholder="เติมเงิน (บวกเพิ่ม)">
-            <p style="margin:5px 0; font-size:0.7rem; color:#999">-- หรือ --</p>
-            <input type="number" id="newBal" placeholder="แก้ไขยอดใหม่ทั้งหมด">
-            <hr>
-            <input type="text" id="note" placeholder="รายการถอน">
-            <input type="number" id="drawAmt" placeholder="จำนวนเงินถอน">
-            <button class="save-btn" onclick="processData()">บันทึกข้อมูล</button>
-            <button onclick="location.reload()" style="border:none; background:none; margin-top:10px; color:#666;">ปิด/ยกเลิก</button>
-        </div>
-    </div>
-
-    <script>
-        // ใช้ลิงก์ที่คุณก๊อปปี้มาจากรูปที่ 5 ของคุณครับ
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyonb09-yuMSqu_yeBauxoPGO377dnUL8tSO1jmU3Jyz_tzGBGMRZCc2yhTPygRBV0c/exec';
-
-        async function loadData() {
-            try {
-                const res = await fetch(SCRIPT_URL);
-                const data = await res.json();
-                document.getElementById('balanceDisplay').innerText = "฿ " + data.balance.toLocaleString();
-                const html = data.history.length > 0 ? data.history.reverse().map(item => `<div class="history-item"><span><b>${item[1]}</b><br><small>${item[0]}</small></span><span style="color:red;">-${parseFloat(item[2]).toLocaleString()}</span></div>`).join('') : 'ไม่มีรายการ';
-                document.getElementById('historyList').innerHTML = html;
-            } catch (e) { document.getElementById('historyList').innerText = "โหลดข้อมูลล้มเหลว"; }
+    async function loadData() {
+        try {
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
+            document.getElementById('balanceDisplay').innerText = "฿ " + data.balance.toLocaleString();
+            const html = data.history.length > 0 ? data.history.reverse().map(item => `<div class="history-item"><span><b>${item[1]}</b><br><small>${item[0]}</small></span><span style="color:red;">-${parseFloat(item[2]).toLocaleString()}</span></div>`).join('') : 'ไม่มีรายการ';
+            document.getElementById('historyList').innerHTML = html;
+        } catch (e) { 
+            console.error(e);
+            document.getElementById('historyList').innerText = "โหลดข้อมูลล้มเหลว"; 
         }
-        function showModal(id) { document.getElementById(id).style.display = 'flex'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function checkLogin() {
-            if(document.getElementById('email').value === 'wuttichai11d@gmail.com' && document.getElementById('pass').value === '200668') {
-                closeModal('loginModal'); showModal('adminModal');
-            } else { alert("ข้อมูลไม่ถูกต้อง"); }
-        }
-        async function processData() {
-            const payload = { email: 'wuttichai11d@gmail.com', password: '200668', addAmount: document.getElementById('addAmt').value, newBalance: document.getElementById('newBal').value, drawTitle: document.getElementById('note').value, drawAmount: document.getElementById('drawAmt').value };
-            alert("กำลังบันทึก... กรุณารอสักครู่");
-            await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
-            location.reload();
-        }
-        loadData();
-    </script>
-</body>
-</html>
+    }
+    loadData();
+</script>
