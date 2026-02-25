@@ -1,17 +1,46 @@
-<script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOI5tGKzqI1uLHezoGUviCYn4Vvp2GT1LR0RskhEnqU5NZilrP7eicGeAlyNnBRPdW/exec';
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบกระเป๋าเงินออนไลน์</title>
+    <style>
+        :root { --dark-red: #8B0000; --light-red: #FF3131; --gold: #FFD700; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; min-height: 100vh; background: linear-gradient(180deg, var(--dark-red) 0%, var(--light-red) 100%); color: white; text-align: center; }
+        .card { background: rgba(0,0,0,0.4); border: 2px solid var(--gold); border-radius: 20px; padding: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); margin-bottom: 25px; }
+        .balance-amount { font-size: 3rem; font-weight: bold; margin: 10px 0; }
+        .history-box { background: white; color: #333; border-radius: 15px; padding: 20px; text-align: left; min-height: 100px; }
+        .history-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .btn-admin { margin-top: 20px; background: none; border: 1px solid var(--gold); color: var(--gold); padding: 10px 20px; border-radius: 50px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>ยอดเงินคงเหลือ</h2>
+        <div class="balance-amount" id="balanceDisplay">...</div>
+        <div style="color: var(--gold);">฿ THB</div>
+    </div>
+    <div class="history-box">
+        <h3 style="margin-top:0; color:var(--dark-red); border-bottom: 2px solid var(--gold);">ประวัติการถอน</h3>
+        <div id="historyList">กำลังโหลดข้อมูล...</div>
+    </div>
+    <button class="btn-admin" onclick="alert('กรุณาใช้หน้า Admin เพื่อจัดการข้อมูลครับ')">🔒 จัดการข้อมูล (Admin)</button>
 
-    async function loadData() {
-        try {
-            const res = await fetch(SCRIPT_URL);
-            const data = await res.json();
-            document.getElementById('balanceDisplay').innerText = "฿ " + data.balance.toLocaleString();
-            const html = data.history.length > 0 ? data.history.reverse().map(item => `<div class="history-item"><span><b>${item[1]}</b><br><small>${item[0]}</small></span><span style="color:red;">-${parseFloat(item[2]).toLocaleString()}</span></div>`).join('') : 'ไม่มีรายการ';
-            document.getElementById('historyList').innerHTML = html;
-        } catch (e) { 
-            console.error(e);
-            document.getElementById('historyList').innerText = "โหลดข้อมูลล้มเหลว"; 
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOI5tGKzqI1uLHezoGUviCYn4Vvp2GT1LR0RskhEnqU5NZilrP7eicGeAlyNnBRPdW/exec';
+
+        async function loadData() {
+            try {
+                const res = await fetch(SCRIPT_URL);
+                const data = await res.json();
+                document.getElementById('balanceDisplay').innerText = "฿ " + data.balance.toLocaleString();
+                const html = data.history.length > 0 ? data.history.reverse().map(item => `<div class="history-item"><span><b>${item[1]}</b><br><small>${item[0]}</small></span><span style="color:red;">-${parseFloat(item[2]).toLocaleString()}</span></div>`).join('') : 'ไม่มีรายการ';
+                document.getElementById('historyList').innerHTML = html;
+            } catch (e) { 
+                document.getElementById('historyList').innerText = "โหลดข้อมูลล้มเหลว"; 
+            }
         }
-    }
-    loadData();
-</script>
+        loadData();
+    </script>
+</body>
+</html>
